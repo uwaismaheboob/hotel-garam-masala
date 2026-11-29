@@ -1,0 +1,1806 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#670E10">
+<title>Hotel Garam Masala | Admin</title>
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.2/cropper.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.2/cropper.min.js"></script>
+<style>
+:root {
+    --maroon: #670E10;
+    --dark: #3d0b08;
+    --cream: #FEFDD0;
+    --beige: #F8E5BB;
+    --green: #16834b;
+    --red: #bd3434;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: var(--cream);
+    color: #3b1717;
+}
+
+.hidden {
+    display: none !important;
+}
+
+
+/* PHOTO CROP MODAL */
+.crop-modal{position:fixed;inset:0;background:#160606dd;z-index:9999;display:none;align-items:center;justify-content:center;padding:14px}
+.crop-modal.show{display:flex}
+.crop-dialog{width:min(100%,520px);max-height:95vh;overflow:auto;background:var(--cream);border-radius:18px;padding:16px;box-shadow:0 12px 40px #0006}
+.crop-dialog h3{margin:0 0 12px;color:var(--maroon)}
+.crop-stage{width:100%;height:min(58vh,420px);background:#241616;overflow:hidden;border-radius:12px}
+ .crop-stage img{display:block;max-width:100%;max-height:100%}
+/* Circular crop window to match the round dish thumbnails */
+.cropper-view-box{border-radius:50%;outline:2px solid #FEFDD0;outline-color:rgba(254,253,208,.95)}
+.cropper-face{border-radius:50%;background-color:inherit}
+.cropper-line,.cropper-point{background-color:#FEFDD0}
+.crop-tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.crop-tools button{flex:1;min-width:90px;border:0;border-radius:9px;padding:11px;background:var(--beige);color:var(--maroon);font-weight:bold}
+.crop-actions{display:flex;gap:10px;margin-top:14px}
+.crop-actions button{flex:1}
+
+/* LOGIN */
+
+.login-screen {
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+}
+
+.login-card {
+    width: 100%;
+    max-width: 390px;
+    background: var(--beige);
+    padding: 25px;
+    border-radius: 20px;
+    box-shadow: 0 5px 20px #670E1020;
+}
+
+.login-card h2 {
+    color: var(--maroon);
+    text-align: center;
+}
+
+input, select, button {
+    font-family: Arial, sans-serif;
+    font-size: 15px;
+}
+
+.login-card input {
+    width: 100%;
+    padding: 14px;
+    margin: 8px 0;
+    border: 1px solid #c9a99a;
+    border-radius: 10px;
+    background: var(--cream);
+}
+
+.primary-btn {
+    background: var(--maroon);
+    color: white;
+    border: none;
+    padding: 13px;
+    border-radius: 10px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.login-card .primary-btn {
+    width: 100%;
+    margin-top: 10px;
+}
+
+#message {
+    color: var(--maroon);
+    font-size: 13px;
+    font-weight: bold;
+}
+
+/* MAIN LAYOUT */
+
+.app {
+    display: flex;
+    min-height: 100vh;
+}
+
+.sidebar {
+    width: 245px;
+    min-width: 245px;
+    background: linear-gradient(180deg, var(--dark), var(--maroon));
+    color: var(--cream);
+    display: flex;
+    flex-direction: column;
+    padding: 20px 13px;
+    min-height: 100vh;
+}
+
+.brand {
+    text-align: center;
+    padding: 10px 5px 24px;
+    border-bottom: 1px solid #ffffff30;
+}
+
+.brand-logo {
+    width: 145px;
+    max-width: 100%;
+    height: 78px;
+    margin: 0 auto 10px;
+    border-radius: 10px;
+    background: var(--cream);
+    color: var(--maroon);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 23px;
+    font-weight: 900;
+    overflow: hidden;
+}
+.brand-logo img{width:100%;height:100%;object-fit:contain;border-radius:8px;display:block}
+.brand h2 {
+    font-size: 17px;
+    margin: 5px 0;
+}
+
+.brand p {
+    font-size: 11px;
+    color: var(--beige);
+    margin: 5px 0;
+}
+
+.nav-title {
+    font-size: 10px;
+    color: #f8e5bb99;
+    letter-spacing: 1.5px;
+    padding: 22px 12px 9px;
+}
+
+.nav-tabs {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.nav-tab {
+    width: 100%;
+    padding: 13px 12px;
+    border: none;
+    border-radius: 10px;
+    background: transparent;
+    color: #fff4df;
+    text-align: left;
+    font-size: 14px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.nav-tab:hover,
+.nav-tab.active {
+    background: var(--cream);
+    color: var(--maroon);
+}
+
+.nav-icon {
+    display: inline-block;
+    width: 27px;
+    font-size: 17px;
+}
+
+.sidebar-bottom {
+    margin-top: auto;
+    padding-top: 25px;
+}
+
+.logout-btn {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #ffffff55;
+    border-radius: 10px;
+    background: #ffffff15;
+    color: white;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.logout-btn:hover {
+    background: #ffffff30;
+}
+
+/* CONTENT AREA */
+
+.main-area {
+    flex: 1;
+    min-width: 0;
+    padding: 22px;
+}
+
+.topbar {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    background: var(--beige);
+    padding: 17px 20px;
+    border-radius: 15px;
+    margin-bottom: 22px;
+    border: 1px solid #670E1018;
+}
+
+.topbar h1 {
+    margin: 0;
+    color: var(--maroon);
+    font-size: 22px;
+}
+
+.menu-btn {
+    display: none;
+    background: var(--maroon);
+    color: white;
+    border: none;
+    padding: 10px 13px;
+    border-radius: 9px;
+    font-size: 19px;
+    cursor: pointer;
+}
+
+.panel {
+    display: none;
+}
+
+.panel.active {
+    display: block;
+}
+
+.panel-heading {
+    color: var(--maroon);
+    font-size: 21px;
+    margin: 5px 0 18px;
+}
+
+/* STATISTICS */
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 15px;
+}
+
+.stat {
+    background: white;
+    padding: 20px;
+    border-radius: 15px;
+    border: 1px solid #670E1015;
+    box-shadow: 0 3px 12px #670E100c;
+}
+
+.stat p {
+    margin: 0 0 12px;
+    color: #777;
+    font-size: 13px;
+}
+
+.stat h2 {
+    margin: 0;
+    color: var(--maroon);
+    font-size: 25px;
+}
+
+/* GENERAL CARDS */
+
+.card {
+    background: white;
+    padding: 18px;
+    margin: 14px 0;
+    border-radius: 15px;
+    border: 1px solid #670E1015;
+    box-shadow: 0 3px 12px #670E100c;
+}
+
+.section-title {
+    color: var(--maroon);
+    font-size: 18px;
+    margin: 25px 0 12px;
+}
+
+.muted {
+    color: #777;
+    font-size: 13px;
+}
+
+/* TABLES */
+
+.table-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 15px;
+}
+
+.table-box {
+    padding: 25px 10px;
+    text-align: center;
+    border-radius: 13px;
+    color: white;
+    font-weight: bold;
+    font-size: 15px;
+    white-space: pre-line;
+}
+
+.free {
+    background: var(--green);
+}
+
+.occupied {
+    background: var(--red);
+}
+
+/* ORDER CARDS */
+
+.order-card {
+    background: white;
+    border: 1px solid #eee2d8;
+    border-radius: 13px;
+    padding: 17px;
+    margin: 12px 0;
+}
+
+.order-card h3 {
+    color: var(--maroon);
+    margin-top: 0;
+}
+
+.order-card ul {
+    padding-left: 22px;
+    line-height: 1.7;
+}
+
+.order-total {
+    font-size: 19px;
+    font-weight: bold;
+    color: var(--maroon);
+}
+
+.paid-text {
+    color: var(--green);
+    font-weight: bold;
+}
+
+.unpaid-text {
+    color: var(--red);
+    font-weight: bold;
+}
+
+.status-label {
+    display: inline-block;
+    padding: 7px 10px;
+    background: #f5eee5;
+    color: var(--maroon);
+    border-radius: 7px;
+    font-size: 12px;
+    margin: 3px 0;
+}
+
+.payment-select {
+    width: 100%;
+    padding: 12px;
+    margin: 8px 0;
+    border: 1px solid #c9a99a;
+    border-radius: 9px;
+    background: var(--cream);
+}
+
+.paid-button {
+    width: 100%;
+    background: var(--green);
+    color: white;
+    border: none;
+    padding: 13px;
+    border-radius: 9px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* CHECKLIST */
+
+.check-row {
+    display: flex;
+    gap: 12px;
+    padding: 13px 0;
+    border-bottom: 1px solid #eee;
+    align-items: center;
+    font-size: 14px;
+}
+
+.check-row input {
+    width: 19px;
+    height: 19px;
+    margin: 0;
+}
+
+.empty {
+    color: #777;
+    padding: 18px;
+    text-align: center;
+    background: var(--beige);
+    border-radius: 12px;
+}
+
+/* MOBILE SIDEBAR */
+
+.sidebar-overlay {
+    display: none;
+}
+
+@media(max-width: 800px) {
+
+    .sidebar {
+        position: fixed;
+        left: -260px;
+        top: 0;
+        bottom: 0;
+        z-index: 1000;
+        transition: left 0.25s ease;
+        width: 245px;
+        min-width: 245px;
+        overflow-y: auto;
+    }
+
+    .sidebar.open {
+        left: 0;
+    }
+
+    .sidebar-overlay.show {
+        display: block;
+        position: fixed;
+        inset: 0;
+        background: #0008;
+        z-index: 999;
+    }
+
+    .menu-btn {
+        display: block;
+    }
+
+    .main-area {
+        width: 100%;
+        padding: 12px;
+    }
+
+    .stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+    }
+
+    .stat {
+        padding: 15px;
+    }
+
+    .stat h2 {
+        font-size: 21px;
+    }
+
+    .table-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .topbar {
+        padding: 14px;
+    }
+
+    .topbar h1 {
+        font-size: 19px;
+    }
+}
+
+@media(max-width: 380px) {
+    .stats {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .stat h2 {
+        font-size: 18px;
+    }
+}
+
+/* MENU MANAGEMENT */
+.menu-form{background:var(--beige);padding:16px;border-radius:14px;margin-bottom:18px;border:1px solid #670E1020}
+.menu-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.menu-form input,.menu-form select{width:100%;min-width:0;padding:12px;border:1px solid #c9a99a;border-radius:9px;background:white;margin:0;color:#3b1717}
+.menu-form .wide{grid-column:1/-1}
+.menu-actions{display:flex;gap:9px;margin-top:12px}
+.menu-actions button{flex:1}
+.secondary-btn{background:#7b6a56;color:white;border:0;padding:11px;border-radius:9px;font-weight:bold}
+.menu-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.menu-item-card{background:white;border:1px solid #ead7b6;border-radius:13px;padding:13px;min-width:0}
+.menu-item-card h3{color:var(--maroon);font-size:16px;margin:0 0 6px;overflow-wrap:anywhere}
+.menu-item-card p{margin:5px 0;font-size:13px}
+.menu-item-actions{display:flex;gap:7px;margin-top:11px;flex-wrap:wrap}
+.menu-item-actions button{border:0;border-radius:8px;padding:9px 10px;font-weight:bold;flex:1;min-width:75px}
+.edit-menu-btn{background:var(--maroon);color:white}
+.toggle-menu-btn{background:#e8d7ad;color:var(--maroon)}
+.delete-menu-btn{background:#bd3434;color:white}
+.menu-status{font-weight:bold}
+.menu-status.off{color:#bd3434}
+.menu-photo-row{display:flex;align-items:center;gap:12px;margin-top:12px;flex-wrap:wrap}
+.menu-photo-preview{width:76px;height:76px;border-radius:50%;object-fit:cover;background:#f8e5bb;border:2px solid #d4a017}
+.menu-photo-help{font-size:12px;color:#765b4d;margin:6px 0 0}
+.menu-card-photo{width:54px;height:54px;border-radius:50%;object-fit:cover;float:right;margin-left:8px;border:2px solid #f8e5bb}
+@media(max-width:650px){.menu-list{grid-template-columns:1fr}.menu-form-grid{grid-template-columns:1fr}.menu-form .wide{grid-column:auto}}
+
+
+.branding-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:16px 0}
+.branding-card{background:var(--beige);border:1px solid #670E1020;border-radius:14px;padding:15px;min-width:0}
+.branding-card h3{color:var(--maroon);margin:0 0 12px}
+.branding-card input[type=file]{width:100%;margin:8px 0;padding:9px;background:var(--cream);border-radius:9px}
+.branding-logo-preview{width:190px;max-width:100%;height:105px;margin:8px auto 14px;border-radius:12px;border:3px solid var(--maroon);background:var(--cream);display:flex;align-items:center;justify-content:center;color:var(--maroon);font-size:28px;font-weight:bold;overflow:hidden}
+.branding-logo-preview img{width:100%;height:100%;object-fit:contain}
+.branding-banner-preview{height:125px;border-radius:12px;border:2px dashed var(--maroon);background:linear-gradient(135deg,var(--maroon),var(--dark));color:var(--cream);display:flex;align-items:center;justify-content:center;text-align:center;background-size:cover;background-position:center;font-weight:bold;margin:8px 0 14px}
+#saveBrandingBtn{width:100%;margin-top:8px}
+@media(max-width:650px){.branding-grid{grid-template-columns:1fr}}
+
+</style>
+</head>
+
+<body>
+
+<!-- LOGIN -->
+
+<div class="login-screen" id="loginBox">
+    <div class="login-card">
+        <h2>HOTEL GARAM MASALA</h2>
+        <p style="text-align:center;color:#777;">Admin Login</p>
+
+        <input id="email" type="email" placeholder="Admin email">
+        <input id="password" type="password" placeholder="Admin password">
+
+        <button class="primary-btn" id="loginBtn">LOGIN</button>
+        <p id="message"></p>
+    </div>
+</div>
+
+
+<!-- ADMIN APPLICATION -->
+
+<div class="app hidden" id="dashboard">
+
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <aside class="sidebar" id="sidebar">
+
+        <div class="brand" id="adminBrandHeader">
+            <div class="brand-logo" id="adminBrandLogo">HG</div>
+            <h2>HOTEL GARAM MASALA</h2>
+            <p>ROYAL ADMIN PANEL</p>
+        </div>
+
+        <div class="nav-title">MAIN MENU</div>
+
+        <nav class="nav-tabs">
+
+            <button class="nav-tab active" data-panel="dashboardPanel" data-title="Dashboard">
+                <span class="nav-icon">📊</span> Dashboard
+            </button>
+
+            <button class="nav-tab" data-panel="ordersPanel" data-title="Live Orders">
+                <span class="nav-icon">📦</span> Live Orders
+            </button>
+
+            <button class="nav-tab" data-panel="tablesPanel" data-title="Table Management">
+                <span class="nav-icon">🪑</span> Table Management
+            </button>
+
+            <button class="nav-tab" data-panel="paymentsPanel" data-title="Payments">
+                <span class="nav-icon">💳</span> Payments
+            </button>
+
+            <button class="nav-tab" data-panel="reportsPanel" data-title="Daily Reports">
+                <span class="nav-icon">📈</span> Daily Reports
+            </button>
+
+            <button class="nav-tab" data-panel="menuPanel" data-title="Menu Management">
+                <span class="nav-icon">🍽️</span> Menu Management
+            </button>
+
+            <button class="nav-tab" data-panel="brandingPanel" data-title="Branding & Banner">
+                <span class="nav-icon">🎨</span> Branding & Banner
+            </button>
+
+        </nav>
+
+        <div class="sidebar-bottom">
+            <button class="logout-btn" id="logoutBtn">↪ LOGOUT</button>
+        </div>
+
+    </aside>
+
+
+    <main class="main-area">
+
+        <div class="topbar">
+            <button class="menu-btn" id="menuBtn">☰</button>
+            <h1 id="pageTitle">Dashboard</h1>
+        </div>
+
+
+        <!-- DASHBOARD WINDOW -->
+
+        <section class="panel active" id="dashboardPanel">
+
+            <h2 class="panel-heading">Today's Business Overview</h2>
+
+            <div class="stats">
+
+                <div class="stat">
+                    <p>Total Orders Today</p>
+                    <h2 id="totalOrders">0</h2>
+                </div>
+
+                <div class="stat">
+                    <p>Paid Orders</p>
+                    <h2 id="paidOrders">0</h2>
+                </div>
+
+                <div class="stat">
+                    <p>Pending Payments</p>
+                    <h2 id="unpaidOrders">0</h2>
+                </div>
+
+                <div class="stat">
+                    <p>Total Collection</p>
+                    <h2 id="collection">₹0</h2>
+                </div>
+
+                <div class="stat">
+                    <p>Cash Collection</p>
+                    <h2 id="cashCollection">₹0</h2>
+                </div>
+
+                <div class="stat">
+                    <p>UPI Collection</p>
+                    <h2 id="upiCollection">₹0</h2>
+                </div>
+
+            </div>
+
+            <h3 class="section-title">Quick Table Overview</h3>
+
+            <div class="card">
+                <div class="table-grid" id="dashboardTables"></div>
+            </div>
+
+        </section>
+
+
+        <!-- LIVE ORDERS WINDOW -->
+
+        <section class="panel" id="ordersPanel">
+
+            <h2 class="panel-heading">All Customer Orders</h2>
+
+            <div id="orders">
+                <p class="empty">Loading orders...</p>
+            </div>
+
+        </section>
+
+
+        <!-- TABLE MANAGEMENT WINDOW -->
+
+        <section class="panel" id="tablesPanel">
+
+            <h2 class="panel-heading">Table Management</h2>
+
+            <div class="card">
+                <div class="table-grid" id="tableGrid"></div>
+
+                <p class="muted">
+                    Green = Free | Red = Occupied
+                </p>
+            </div>
+
+        </section>
+
+
+        <!-- PAYMENTS WINDOW -->
+
+        <section class="panel" id="paymentsPanel">
+
+            <h2 class="panel-heading">Payment Management</h2>
+
+            <div class="stats">
+
+                <div class="stat">
+                    <p>Pending Payments</p>
+                    <h2 id="paymentPending">0</h2>
+                </div>
+
+                <div class="stat">
+                    <p>Paid Orders</p>
+                    <h2 id="paymentPaid">0</h2>
+                </div>
+
+            </div>
+
+            <h3 class="section-title">Payment Records</h3>
+
+            <div id="paymentOrders">
+                <p class="empty">Loading payments...</p>
+            </div>
+
+        </section>
+
+
+        <!-- DAILY REPORTS WINDOW -->
+
+        <section class="panel" id="reportsPanel">
+
+            <h2 class="panel-heading">Today's Reports</h2>
+
+            <div class="stats">
+
+                <div class="stat">
+                    <p>Today's Orders</p>
+                    <h2 id="reportOrders">0</h2>
+                </div>
+
+                <div class="stat">
+                    <p>Today's Collection</p>
+                    <h2 id="reportCollection">₹0</h2>
+                </div>
+
+                <div class="stat">
+                    <p>Cash</p>
+                    <h2 id="reportCash">₹0</h2>
+                </div>
+
+                <div class="stat">
+                    <p>UPI</p>
+                    <h2 id="reportUpi">₹0</h2>
+                </div>
+
+            </div>
+
+            <h3 class="section-title">Today's Order Checklist</h3>
+
+            <div class="card">
+                <div id="dailyChecklist">
+                    Loading...
+                </div>
+            </div>
+
+        </section>
+
+        <!-- MENU MANAGEMENT WINDOW -->
+        <section class="panel" id="menuPanel">
+            <h2 class="panel-heading">Menu Management</h2>
+            <p class="muted" style="margin-bottom:14px">Changes made here will automatically appear on the Customer Ordering page.</p>
+            <div class="menu-form">
+                <h3 id="menuFormTitle" style="color:var(--maroon);margin:0 0 12px">Add New Dish</h3>
+                <div class="menu-form-grid">
+                    <input id="menuName" type="text" placeholder="Dish name">
+                    <input id="menuCategory" type="text" placeholder="Category (e.g. Veg Special)">
+                    <input id="menuPrice" type="number" min="1" placeholder="Single price (₹)">
+                    <input id="menuHalf" type="number" min="1" placeholder="Half price (₹) - optional">
+                    <input id="menuFull" class="wide" type="number" min="1" placeholder="Full price (₹) - optional">
+                </div>
+                <div class="menu-photo-row">
+                    <img id="menuPhotoPreview" class="menu-photo-preview" alt="Dish photo preview" style="display:none">
+                    <div style="flex:1;min-width:180px">
+                        <label for="menuImageFile" style="display:block;font-weight:bold;color:var(--maroon);margin-bottom:6px">Dish Photo (optional)</label>
+                        <input id="menuImageFile" type="file" accept="image/jpeg,image/png,image/webp">
+                        <p class="menu-photo-help">Choose a food photo from your phone gallery. JPG, PNG or WEBP.</p>
+                        <button class="secondary-btn" id="removeMenuPhotoBtn" type="button" style="margin-top:7px">REMOVE PHOTO</button>
+                    </div>
+                </div>
+                <p class="muted" style="margin:9px 0 0">Use Single price for one-price dishes. For Half/Full dishes, fill both Half and Full prices and leave Single price empty.</p>
+                <div class="menu-actions">
+                    <button class="primary-btn" id="saveMenuBtn" type="button">ADD DISH</button>
+                    <button class="secondary-btn hidden" id="cancelMenuEditBtn" type="button">CANCEL EDIT</button>
+                </div>
+                <p id="menuMessage" class="muted"></p>
+            </div>
+            <h3 class="section-title">Current Menu</h3>
+            <div id="adminMenuList"><p class="empty">Loading menu...</p></div>
+        </section>
+
+        <!-- BRANDING & BANNER MANAGEMENT -->
+        <section class="panel" id="brandingPanel">
+            <h2 class="panel-heading">Branding & Banner Management</h2>
+            <p class="muted" style="margin-bottom:14px">Upload your restaurant logo and the banner image behind the header. Saved changes will appear on all four pages.</p>
+            <div class="branding-grid">
+                <div class="branding-card">
+                    <h3>Restaurant Logo</h3>
+                    <div class="branding-logo-preview" id="brandingLogoPreview">HG</div>
+                    <input type="file" id="brandingLogoFile" accept="image/jpeg,image/png,image/webp">
+                    <button type="button" class="secondary-btn" id="removeBrandingLogoBtn">REMOVE LOGO</button>
+                    <p class="muted">Use a clear JPG, PNG or WEBP logo.</p>
+                </div>
+                <div class="branding-card">
+                    <h3>Header Banner</h3>
+                    <div class="branding-banner-preview" id="brandingBannerPreview">Banner Preview</div>
+                    <input type="file" id="brandingBannerFile" accept="image/jpeg,image/png,image/webp">
+                    <button type="button" class="secondary-btn" id="removeBrandingBannerBtn">REMOVE BANNER</button>
+                    <p class="muted">This image appears behind the logo and title in the page header.</p>
+                </div>
+            </div>
+            <button type="button" class="primary-btn" id="saveBrandingBtn">SAVE BRANDING</button>
+            <p id="brandingMessage" class="muted" aria-live="polite"></p>
+        </section>
+
+    </main>
+
+</div>
+
+
+
+<div class="crop-modal" id="photoCropModal" role="dialog" aria-modal="true" aria-label="Crop dish photo">
+  <div class="crop-dialog">
+    <h3>Crop & Adjust Photo</h3>
+    <p class="menu-photo-help">Drag the photo to position it. Pinch to zoom on your phone, or use the buttons below.</p>
+    <div class="crop-stage"><img id="cropSourceImage" alt="Photo to crop"></div>
+    <div class="crop-tools">
+      <button type="button" id="cropZoomOut">− Zoom</button>
+      <button type="button" id="cropZoomIn">+ Zoom</button>
+      <button type="button" id="cropRotateLeft">↶ Rotate</button>
+      <button type="button" id="cropRotateRight">↷ Rotate</button>
+      <button type="button" id="cropReset">Reset</button>
+    </div>
+    <div class="crop-actions">
+      <button type="button" class="secondary-btn" id="cropCancelBtn">CANCEL</button>
+      <button type="button" class="primary-btn" id="cropApplyBtn">USE THIS CROP</button>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+
+import { initializeApp } from
+"https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+
+import {
+    getDatabase,
+    ref,
+    onValue,
+    update,
+    push,
+    remove,
+    set
+} from
+"https://www.gstatic.com/firebasejs/13.4.0/firebase-database.js";
+
+import {
+    getAuth,
+    signInWithEmailAndPassword,
+    onAuthStateChanged,
+    signOut
+} from
+"https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+
+
+const firebaseConfig = {
+    apiKey: "AIzaSyD5KHeeKYIVfyVx0TsLJoynDRaTCD35USU",
+    authDomain: "restaurant-system-10c43.firebaseapp.com",
+    databaseURL: "https://restaurant-system-10c43-default-rtdb.asia-southeast1.firebasedatabase.app",
+    projectId: "restaurant-system-10c43",
+    storageBucket: "restaurant-system-10c43.firebasestorage.app",
+    messagingSenderId: "988553544406",
+    appId: "1:988553544406:web:1b557c7838b8792cbb3f77"
+};
+
+const adminUID = "afR5tSwYCMco5qQruvYKAeg9edF2";
+
+const app = initializeApp(firebaseConfig);
+const database = getDatabase(app);
+const auth = getAuth(app);
+
+const loginBox = document.getElementById("loginBox");
+const dashboard = document.getElementById("dashboard");
+const message = document.getElementById("message");
+
+const sidebar = document.getElementById("sidebar");
+const sidebarOverlay = document.getElementById("sidebarOverlay");
+
+let stopListener = null;
+let stopMenuListener = null;
+let allOrders = {};
+let allMenuItems = {};
+let editingMenuId = null;
+let selectedMenuImage = null;
+let removeExistingMenuImage = false;
+
+
+// LOGIN
+
+document.getElementById("loginBtn").addEventListener("click", async () => {
+
+    const email = document.getElementById("email").value.trim();
+    const password = document.getElementById("password").value;
+
+    if (!email || !password) {
+        message.textContent = "Please enter email and password.";
+        return;
+    }
+
+    message.textContent = "Logging in...";
+
+    try {
+        await signInWithEmailAndPassword(auth, email, password);
+    } catch(error) {
+        message.textContent = "Login failed: " + error.message;
+    }
+
+});
+
+
+// AUTH CHECK
+
+onAuthStateChanged(auth, (user) => {
+
+    if (stopListener) {
+        stopListener();
+        stopListener = null;
+    }
+    if (stopMenuListener) {
+        stopMenuListener();
+        stopMenuListener = null;
+    }
+
+    if (user && user.uid === adminUID) {
+
+        loginBox.classList.add("hidden");
+        dashboard.classList.remove("hidden");
+
+        loadOrders();
+        loadMenu();
+
+    } else {
+
+        dashboard.classList.add("hidden");
+        loginBox.classList.remove("hidden");
+
+        allOrders = {};
+
+        if (user) {
+            message.textContent =
+                "This account is not authorized as Admin.";
+
+            signOut(auth);
+        }
+    }
+
+});
+
+
+// SIDEBAR NAVIGATION
+
+document.querySelectorAll(".nav-tab").forEach(button => {
+
+    button.addEventListener("click", () => {
+
+        const target = button.dataset.panel;
+
+        document.querySelectorAll(".nav-tab").forEach(tab => {
+            tab.classList.remove("active");
+        });
+
+        button.classList.add("active");
+
+        document.querySelectorAll(".panel").forEach(panel => {
+            panel.classList.remove("active");
+        });
+
+        document.getElementById(target).classList.add("active");
+
+        document.getElementById("pageTitle").textContent =
+            button.dataset.title;
+
+        closeSidebar();
+
+    });
+
+});
+
+
+// MOBILE SIDEBAR
+
+document.getElementById("menuBtn").addEventListener("click", () => {
+    sidebar.classList.toggle("open");
+    sidebarOverlay.classList.toggle("show");
+});
+
+sidebarOverlay.addEventListener("click", closeSidebar);
+
+function closeSidebar() {
+    sidebar.classList.remove("open");
+    sidebarOverlay.classList.remove("show");
+}
+
+
+// DATE CHECK
+
+function isToday(timestamp) {
+
+    if (!timestamp) return false;
+
+    const date = new Date(timestamp);
+    const now = new Date();
+
+    return date.getFullYear() === now.getFullYear() &&
+           date.getMonth() === now.getMonth() &&
+           date.getDate() === now.getDate();
+}
+
+
+// GET ITEMS
+
+function getItems(order) {
+
+    return Array.isArray(order.items)
+        ? order.items
+        : Object.values(order.items || {});
+
+}
+
+
+// LOAD ORDERS
+
+function loadOrders() {
+
+    stopListener = onValue(ref(database, "orders"), (snapshot) => {
+
+        allOrders = snapshot.exists() ? snapshot.val() : {};
+
+        renderDashboard();
+
+    }, (error) => {
+
+        document.getElementById("orders").textContent =
+            "Error: " + error.message;
+
+    });
+
+}
+
+
+// DASHBOARD
+
+function renderDashboard() {
+
+    const entries = Object.entries(allOrders);
+
+    const todayOrders = entries.filter(([id, order]) =>
+        isToday(order.createdAt)
+    );
+
+    let paidCount = 0;
+    let unpaidCount = 0;
+    let totalCollection = 0;
+    let cashCollection = 0;
+    let upiCollection = 0;
+
+    todayOrders.forEach(([id, order]) => {
+
+        if (order.paymentStatus === "paid") {
+
+            paidCount++;
+
+            const amount = Number(order.total) || 0;
+            totalCollection += amount;
+
+            if (order.paymentMethod === "cash") {
+                cashCollection += amount;
+            }
+
+            if (order.paymentMethod === "upi") {
+                upiCollection += amount;
+            }
+
+        } else {
+            unpaidCount++;
+        }
+
+    });
+
+    const values = {
+        totalOrders: todayOrders.length,
+        paidOrders: paidCount,
+        unpaidOrders: unpaidCount,
+        collection: "₹" + totalCollection,
+        cashCollection: "₹" + cashCollection,
+        upiCollection: "₹" + upiCollection
+    };
+
+    Object.entries(values).forEach(([id, value]) => {
+        document.getElementById(id).textContent = value;
+    });
+
+    // Payment window
+
+    document.getElementById("paymentPending").textContent = unpaidCount;
+    document.getElementById("paymentPaid").textContent = paidCount;
+
+    // Reports window
+
+    document.getElementById("reportOrders").textContent = todayOrders.length;
+    document.getElementById("reportCollection").textContent = "₹" + totalCollection;
+    document.getElementById("reportCash").textContent = "₹" + cashCollection;
+    document.getElementById("reportUpi").textContent = "₹" + upiCollection;
+
+    renderTables(entries);
+    renderChecklist(todayOrders);
+    renderOrderCards(entries);
+    renderPaymentCards(entries);
+
+}
+
+
+// TABLE MANAGEMENT
+
+function renderTables(entries) {
+
+    const grids = [
+        document.getElementById("tableGrid"),
+        document.getElementById("dashboardTables")
+    ];
+
+    grids.forEach(grid => {
+
+        grid.replaceChildren();
+
+        for (let number = 1; number <= 6; number++) {
+
+            const tableNumber = String(number).padStart(2, "0");
+
+            const tableOrders = entries.filter(([id, order]) =>
+                String(order.tableNumber).padStart(2, "0") === tableNumber
+            );
+
+            const isOccupied =
+                tableOrders.length > 0 &&
+                tableOrders.some(([id, order]) =>
+                    order.paymentStatus !== "paid"
+                );
+
+            const box = document.createElement("div");
+
+            box.className = "table-box " +
+                (isOccupied ? "occupied" : "free");
+
+            box.textContent = "TABLE " + tableNumber +
+                "\n" + (isOccupied ? "OCCUPIED" : "FREE");
+
+            grid.appendChild(box);
+
+        }
+
+    });
+
+}
+
+
+// DAILY CHECKLIST
+
+function renderChecklist(todayOrders) {
+
+    const checklist = document.getElementById("dailyChecklist");
+    checklist.replaceChildren();
+
+    if (todayOrders.length === 0) {
+        checklist.textContent = "No orders received today.";
+        return;
+    }
+
+    todayOrders.forEach(([id, order]) => {
+
+        const row = document.createElement("div");
+        row.className = "check-row";
+
+        const checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+        checkbox.checked = order.paymentStatus === "paid";
+        checkbox.disabled = true;
+
+        const label = document.createElement("span");
+
+        label.textContent =
+            "Table " + (order.tableNumber || "N/A") +
+            " — ₹" + (order.total || 0) +
+            " — " + (order.paymentStatus || "unpaid").toUpperCase();
+
+        row.append(checkbox, label);
+        checklist.appendChild(row);
+
+    });
+
+}
+
+
+// CREATE ORDER CARD
+
+function createOrderCard(id, order, showPayment) {
+
+    const card = document.createElement("div");
+    card.className = "order-card";
+
+    const heading = document.createElement("h3");
+    heading.textContent = "🪑 Table: " + (order.tableNumber || "N/A");
+
+    const orderId = document.createElement("p");
+    orderId.className = "muted";
+    orderId.textContent = "Order ID: " + id;
+
+    const listTitle = document.createElement("strong");
+    listTitle.textContent = "Food Items:";
+
+    const list = document.createElement("ul");
+
+    getItems(order).forEach(item => {
+
+        const li = document.createElement("li");
+
+        li.textContent =
+            (item.name || item.title || "Food") +
+            " × " + (item.quantity || item.qty || 1);
+
+        list.appendChild(li);
+
+    });
+
+    const total = document.createElement("p");
+    total.className = "order-total";
+    total.textContent = "Total: ₹" + (order.total || 0);
+
+    const status = document.createElement("p");
+    status.innerHTML = "";
+
+    const statusLabel = document.createElement("span");
+    statusLabel.className = "status-label";
+    statusLabel.textContent =
+        "ORDER: " + (order.status || "new").toUpperCase();
+
+    status.appendChild(statusLabel);
+
+    const payment = document.createElement("p");
+    payment.className =
+        order.paymentStatus === "paid" ? "paid-text" : "unpaid-text";
+
+    payment.textContent =
+        "Payment: " + (order.paymentStatus || "unpaid").toUpperCase();
+
+    const method = document.createElement("p");
+    method.className = "muted";
+    method.textContent = order.paymentMethod
+        ? "Method: " + order.paymentMethod.toUpperCase()
+        : "Payment method: Not recorded";
+
+    const date = document.createElement("p");
+    date.className = "muted";
+    date.textContent = order.createdAt
+        ? "Time: " + new Date(order.createdAt).toLocaleString("en-IN")
+        : "Time: Not available";
+
+    card.append(
+        heading,
+        orderId,
+        listTitle,
+        list,
+        total,
+        status,
+        payment,
+        method,
+        date
+    );
+
+    if (showPayment && order.paymentStatus !== "paid") {
+
+        const paymentSelect = document.createElement("select");
+        paymentSelect.className = "payment-select";
+
+        const cashOption = document.createElement("option");
+        cashOption.value = "cash";
+        cashOption.textContent = "Cash Payment";
+
+        const upiOption = document.createElement("option");
+        upiOption.value = "upi";
+        upiOption.textContent = "UPI Payment";
+
+        paymentSelect.append(cashOption, upiOption);
+
+        const paymentButton = document.createElement("button");
+        paymentButton.className = "paid-button";
+        paymentButton.textContent = "MARK PAYMENT DONE";
+
+        paymentButton.addEventListener("click", async () => {
+
+            const selectedMethod = paymentSelect.value;
+
+            const confirmed = confirm(
+                "Confirm that ₹" + (order.total || 0) +
+                " was received by " + selectedMethod.toUpperCase() + "?"
+            );
+
+            if (!confirmed) return;
+
+            paymentButton.disabled = true;
+            paymentButton.textContent = "UPDATING...";
+
+            try {
+
+                await update(ref(database, "orders/" + id), {
+                    paymentStatus: "paid",
+                    paymentMethod: selectedMethod
+                });
+
+            } catch(error) {
+
+                alert("Payment update failed: " + error.message);
+
+                paymentButton.disabled = false;
+                paymentButton.textContent = "MARK PAYMENT DONE";
+
+            }
+
+        });
+
+        card.append(paymentSelect, paymentButton);
+
+    } else if (order.paymentStatus === "paid") {
+
+        const paidLabel = document.createElement("p");
+        paidLabel.className = "paid-text";
+        paidLabel.textContent = "✓ PAYMENT COMPLETED";
+
+        card.appendChild(paidLabel);
+
+    }
+
+    return card;
+
+}
+
+
+// LIVE ORDER WINDOW
+
+function renderOrderCards(entries) {
+
+    const orders = document.getElementById("orders");
+    orders.replaceChildren();
+
+    if (entries.length === 0) {
+        orders.innerHTML = '<p class="empty">No orders yet.</p>';
+        return;
+    }
+
+    [...entries].reverse().forEach(([id, order]) => {
+        orders.appendChild(createOrderCard(id, order, false));
+    });
+
+}
+
+
+// PAYMENT WINDOW
+
+function renderPaymentCards(entries) {
+
+    const payments = document.getElementById("paymentOrders");
+    payments.replaceChildren();
+
+    if (entries.length === 0) {
+        payments.innerHTML = '<p class="empty">No payment records yet.</p>';
+        return;
+    }
+
+    const sorted = [...entries].reverse();
+
+    sorted.forEach(([id, order]) => {
+        payments.appendChild(createOrderCard(id, order, true));
+    });
+
+}
+
+
+// MENU MANAGEMENT
+
+const defaultMenu = [
+    ["Mutton Special", [["Mutton Biryani",550],["Mutton Curry / Masala",500],["Laal Maas (Rajasthani)",650],["Rogan Josh (Kashmiri)",650],["Keema Pav / Mutton Keema",420],["Mutton Nihari",550],["Kosha Mangsho (Bengali)",600],["Mutton Galouti Kebab",500],["Bhuna Gosht",550],["Bheja Fry / Mutton Liver",150]]],
+    ["Chicken Special", [["Chicken Leg Piece Gravy",190],["Chicken Thali",230],["Chicken Biryani",230],["Chicken Kebab",230],["Gharkul Special Chicken",239],["Tangri Kabab",250],["Chicken Fry Thali (Bhosales)",260],["Tandoori Chicken",260],["Chicken Kolhapuri (Gharkul)",289],["Chicken Malwani (1 Plate)",329]]],
+    ["Veg Special", [["Regular Veg Thali",199],["Maharashtrian Thali",245],["Mix Veg Kolhapuri",160,347],["Kadhi + Taak Mirchi",259],["Paneer Butter Masala",180,320],["Palak Paneer",170,300],["Kadai Paneer",180,320],["Matar Paneer",160,280],["Malai Kofta",200,340],["Dal Tadka / Dal Fry",120,200],["Dal Makhani",160,280],["Rajma Chawal",120,200],["Chole Bhature",100,180],["Veg Biryani",150,280],["Veg Pulao",130,220],["Aloo Gobi",120,200],["Bhindi Masala",130,210],["Kadhi Pakora",120,190],["Masala Dosa",80,150],["Pav Bhaji",90]]],
+    ["Other Favourites", [["Veg Burger",80],["Pizza",150],["Chicken Dum Biryani (Half)",189],["Mutton Dum Biryani (Half)",199],["French Fries",90]]]
+];
+
+function showMenuMessage(text, isError=false) {
+    const el = document.getElementById("menuMessage");
+    el.textContent = text;
+    el.style.color = isError ? "#bd3434" : "#16834b";
+}
+
+async function loadMenu() {
+    const menuRef = ref(database, "menuItems");
+    stopMenuListener = onValue(menuRef, async snapshot => {
+        if (!snapshot.exists()) {
+            // Seed the original menu only once. Keep a hidden marker inside this
+            // same node so deleting the final dish will not restore the defaults.
+            const initial = { _meta: { initialized: true } };
+            let index = 1;
+            defaultMenu.forEach(([category, items]) => {
+                items.forEach(item => {
+                    const key = "dish_" + String(index++).padStart(3,"0");
+                    const entry = { name:item[0], category, available:true };
+                    if (item.length === 3) {
+                        entry.halfPrice = item[1];
+                        entry.fullPrice = item[2];
+                    } else {
+                        entry.price = item[1];
+                    }
+                    initial[key] = entry;
+                });
+            });
+            try {
+                await set(menuRef, initial);
+            } catch(error) {
+                showMenuMessage("Could not initialize menu: " + error.message, true);
+            }
+            return;
+        }
+        allMenuItems = snapshot.val() || {};
+        renderAdminMenu();
+    }, error => {
+        document.getElementById("adminMenuList").textContent = "Menu load failed: " + error.message;
+    });
+}
+
+function renderAdminMenu() {
+    const container = document.getElementById("adminMenuList");
+    container.replaceChildren();
+    const entries = Object.entries(allMenuItems).filter(([id,item]) => item && item.name);
+    if (!entries.length) {
+        container.textContent = "No dishes in the menu. Add a dish above.";
+        return;
+    }
+    const list = document.createElement("div");
+    list.className = "menu-list";
+    entries.forEach(([id,item]) => {
+        const card = document.createElement("div");
+        card.className = "menu-item-card";
+        if (item.imageUrl) {
+            const photo = document.createElement("img");
+            photo.className = "menu-card-photo";
+            photo.src = item.imageUrl;
+            photo.alt = item.name || "Dish photo";
+            card.appendChild(photo);
+        }
+        const title = document.createElement("h3");
+        title.textContent = item.name || "Unnamed dish";
+        const category = document.createElement("p");
+        category.textContent = "Category: " + (item.category || "Uncategorized");
+        const price = document.createElement("p");
+        price.textContent = item.halfPrice && item.fullPrice
+            ? "Half ₹" + item.halfPrice + " | Full ₹" + item.fullPrice
+            : "Price: ₹" + (item.price || 0);
+        const status = document.createElement("p");
+        status.className = "menu-status" + (item.available === false ? " off" : "");
+        status.textContent = item.available === false ? "UNAVAILABLE" : "AVAILABLE";
+        const actions = document.createElement("div");
+        actions.className = "menu-item-actions";
+        const edit = document.createElement("button");
+        edit.className = "edit-menu-btn";
+        edit.textContent = "EDIT";
+        edit.addEventListener("click", () => startMenuEdit(id,item));
+        const toggle = document.createElement("button");
+        toggle.className = "toggle-menu-btn";
+        toggle.textContent = item.available === false ? "MAKE AVAILABLE" : "MAKE UNAVAILABLE";
+        toggle.addEventListener("click", async () => {
+            try {
+                await update(ref(database,"menuItems/"+id), {available:item.available === false});
+            } catch(error) { alert("Availability update failed: " + error.message); }
+        });
+        const del = document.createElement("button");
+        del.className = "delete-menu-btn";
+        del.textContent = "DELETE";
+        del.addEventListener("click", async () => {
+            if (!confirm("Delete '" + (item.name || "this dish") + "' from the menu?")) return;
+            try { await remove(ref(database,"menuItems/"+id)); }
+            catch(error) { alert("Delete failed: " + error.message); }
+        });
+        actions.append(edit,toggle,del);
+        card.append(title,category,price,status,actions);
+        list.appendChild(card);
+    });
+    container.appendChild(list);
+}
+
+function startMenuEdit(id,item) {
+    editingMenuId = id;
+    document.getElementById("menuName").value = item.name || "";
+    document.getElementById("menuCategory").value = item.category || "";
+    document.getElementById("menuPrice").value = item.price || "";
+    document.getElementById("menuHalf").value = item.halfPrice || "";
+    document.getElementById("menuFull").value = item.fullPrice || "";
+    selectedMenuImage = null;
+    removeExistingMenuImage = false;
+    document.getElementById("menuImageFile").value = "";
+    const preview = document.getElementById("menuPhotoPreview");
+    preview.src = item.imageUrl || "";
+    preview.style.display = item.imageUrl ? "block" : "none";
+    document.getElementById("menuFormTitle").textContent = "Edit Dish";
+    document.getElementById("saveMenuBtn").textContent = "SAVE CHANGES";
+    document.getElementById("cancelMenuEditBtn").classList.remove("hidden");
+    document.getElementById("menuPanel").scrollIntoView({behavior:"smooth"});
+}
+
+function resetMenuForm() {
+    editingMenuId = null;
+    ["menuName","menuCategory","menuPrice","menuHalf","menuFull","menuImageFile"].forEach(id => document.getElementById(id).value = "");
+    selectedMenuImage = null;
+    removeExistingMenuImage = false;
+    const preview = document.getElementById("menuPhotoPreview");
+    preview.removeAttribute("src");
+    preview.style.display = "none";
+    document.getElementById("menuFormTitle").textContent = "Add New Dish";
+    document.getElementById("saveMenuBtn").textContent = "ADD DISH";
+    document.getElementById("cancelMenuEditBtn").classList.add("hidden");
+}
+
+document.getElementById("cancelMenuEditBtn").addEventListener("click", resetMenuForm);
+let activeCropper = null;
+let pendingCropFile = null;
+let pendingCropUrl = null;
+const cropModal = document.getElementById("photoCropModal");
+const cropSourceImage = document.getElementById("cropSourceImage");
+
+function closeCropModal() {
+    if (activeCropper) { activeCropper.destroy(); activeCropper = null; }
+    cropModal.classList.remove("show");
+    if (pendingCropUrl) { URL.revokeObjectURL(pendingCropUrl); pendingCropUrl = null; }
+    pendingCropFile = null;
+}
+
+document.getElementById("menuImageFile").addEventListener("change", event => {
+    const file = event.target.files && event.target.files[0];
+    if (!file) return;
+    if (!["image/jpeg","image/png","image/webp"].includes(file.type)) {
+        showMenuMessage("Please choose a JPG, PNG or WEBP image.", true);
+        event.target.value = "";
+        return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+        showMenuMessage("Please choose an image smaller than 5 MB.", true);
+        event.target.value = "";
+        return;
+    }
+    if (typeof Cropper === "undefined") {
+        showMenuMessage("Photo crop tool did not load. Check your internet and try again.", true);
+        event.target.value = "";
+        return;
+    }
+    pendingCropFile = file;
+    pendingCropUrl = URL.createObjectURL(file);
+    cropSourceImage.src = pendingCropUrl;
+    cropModal.classList.add("show");
+    cropSourceImage.onload = () => {
+        if (activeCropper) activeCropper.destroy();
+        activeCropper = new Cropper(cropSourceImage, {
+            aspectRatio: 1,
+            viewMode: 1,
+            dragMode: "move",
+            autoCropArea: 0.9,
+            responsive: true,
+            background: false,
+            zoomOnWheel: false,
+            movable: true,
+            zoomable: true,
+            rotatable: true,
+            scalable: false,
+            guides: true,
+            center: true
+        });
+    };
+});
+
+document.getElementById("cropZoomIn").addEventListener("click", () => activeCropper?.zoom(0.1));
+document.getElementById("cropZoomOut").addEventListener("click", () => activeCropper?.zoom(-0.1));
+document.getElementById("cropRotateLeft").addEventListener("click", () => activeCropper?.rotate(-90));
+document.getElementById("cropRotateRight").addEventListener("click", () => activeCropper?.rotate(90));
+document.getElementById("cropReset").addEventListener("click", () => activeCropper?.reset());
+document.getElementById("cropCancelBtn").addEventListener("click", () => {
+    closeCropModal();
+    document.getElementById("menuImageFile").value = "";
+});
+document.getElementById("cropApplyBtn").addEventListener("click", () => {
+    if (!activeCropper || !pendingCropFile) return;
+    const applyButton = document.getElementById("cropApplyBtn");
+    applyButton.disabled = true;
+    try {
+        const canvas = activeCropper.getCroppedCanvas({width:700,height:700,imageSmoothingEnabled:true,imageSmoothingQuality:"high"});
+        canvas.toBlob(blob => {
+            if (!blob) {
+                showMenuMessage("Could not crop this photo. Please try another image.", true);
+                applyButton.disabled = false;
+                return;
+            }
+            const croppedFile = new File([blob], "dish-photo.jpg", {type:"image/jpeg",lastModified:Date.now()});
+            selectedMenuImage = croppedFile;
+            removeExistingMenuImage = false;
+            const preview = document.getElementById("menuPhotoPreview");
+            preview.src = URL.createObjectURL(croppedFile);
+            preview.style.display = "block";
+            closeCropModal();
+            showMenuMessage("Crop applied. The adjusted photo will upload when you save the dish.");
+            applyButton.disabled = false;
+        }, "image/jpeg", 0.92);
+    } catch (error) {
+        showMenuMessage("Crop failed: " + error.message, true);
+        applyButton.disabled = false;
+    }
+});
+document.getElementById("removeMenuPhotoBtn").addEventListener("click", () => {
+    selectedMenuImage = null;
+    removeExistingMenuImage = true;
+    document.getElementById("menuImageFile").value = "";
+    const preview = document.getElementById("menuPhotoPreview");
+    preview.removeAttribute("src");
+    preview.style.display = "none";
+    showMenuMessage("Photo will be removed when you save the dish.");
+});
+document.getElementById("saveMenuBtn").addEventListener("click", async () => {
+    const name = document.getElementById("menuName").value.trim();
+    const category = document.getElementById("menuCategory").value.trim();
+    const priceText = document.getElementById("menuPrice").value.trim();
+    const halfText = document.getElementById("menuHalf").value.trim();
+    const fullText = document.getElementById("menuFull").value.trim();
+    if (!name || !category) { showMenuMessage("Dish name and category are required.",true); return; }
+    const hasHalf = halfText !== "";
+    const hasFull = fullText !== "";
+    if ((hasHalf || hasFull) && (!hasHalf || !hasFull || Number(halfText)<=0 || Number(fullText)<=0)) {
+        showMenuMessage("Enter both valid Half and Full prices.",true); return;
+    }
+    if (!hasHalf && (!priceText || Number(priceText)<=0)) { showMenuMessage("Enter a valid single price, or both Half and Full prices.",true); return; }
+    const existingItem = editingMenuId ? (allMenuItems[editingMenuId] || {}) : {};
+    const item = {name,category,available: existingItem.available !== false};
+    if (hasHalf && hasFull) { item.halfPrice = Number(halfText); item.fullPrice = Number(fullText); }
+    else { item.price = Number(priceText); }
+    if (existingItem.imageUrl && !removeExistingMenuImage) item.imageUrl = existingItem.imageUrl;
+    const button = document.getElementById("saveMenuBtn");
+    button.disabled = true;
+    try {
+        if (selectedMenuImage) {
+            showMenuMessage("Uploading dish photo...");
+            const formData = new FormData();
+            formData.append("file", selectedMenuImage);
+            formData.append("upload_preset", "hotel_menu_images");
+            formData.append("folder", "hotel-garam-masala/menu");
+            const uploadResponse = await fetch("https://api.cloudinary.com/v1_1/kxwbsrt3/image/upload", {
+                method: "POST",
+                body: formData
+            });
+            const uploadResult = await uploadResponse.json();
+            if (!uploadResponse.ok || !uploadResult.secure_url) {
+                throw new Error(uploadResult.error?.message || "Cloudinary image upload failed.");
+            }
+            item.imageUrl = uploadResult.secure_url;
+        } else if (removeExistingMenuImage) {
+            delete item.imageUrl;
+        }
+        if (editingMenuId) {
+            await set(ref(database,"menuItems/"+editingMenuId),item);
+            showMenuMessage("Dish updated successfully.");
+        } else {
+            await set(push(ref(database,"menuItems")),item);
+            showMenuMessage("Dish added successfully.");
+        }
+        resetMenuForm();
+    } catch(error) {
+        showMenuMessage("Save failed: " + error.message,true);
+    } finally { button.disabled = false; }
+});
+
+// BRANDING & BANNER MANAGEMENT
+const CLOUDINARY_UPLOAD_URL = "https://api.cloudinary.com/v1_1/kxwbsrt3/image/upload";
+const BRANDING_UPLOAD_PRESET = "hotel_menu_images";
+let currentBranding = { logoUrl: "", bannerUrl: "" };
+let selectedBrandingLogo = null;
+let selectedBrandingBanner = null;
+let removeBrandingLogo = false;
+let removeBrandingBanner = false;
+
+function renderBranding(data = {}) {
+    currentBranding = { logoUrl: data.logoUrl || "", bannerUrl: data.bannerUrl || "" };
+    const logoHTML = currentBranding.logoUrl ? `<img src="${currentBranding.logoUrl}" alt="Restaurant logo">` : "HG";
+    document.getElementById("adminBrandLogo").innerHTML = logoHTML;
+    document.getElementById("brandingLogoPreview").innerHTML = logoHTML;
+    const brandHeader = document.getElementById("adminBrandHeader");
+    brandHeader.style.backgroundImage = currentBranding.bannerUrl ? `linear-gradient(#3d0b08aa,#670e10bb),url("${currentBranding.bannerUrl}")` : "";
+    brandHeader.style.backgroundSize = "cover";
+    brandHeader.style.backgroundPosition = "center";
+    const bannerPreview = document.getElementById("brandingBannerPreview");
+    bannerPreview.style.backgroundImage = currentBranding.bannerUrl ? `linear-gradient(#3d0b0844,#670e1044),url("${currentBranding.bannerUrl}")` : "linear-gradient(135deg,#670E10,#3d0b08)";
+    bannerPreview.textContent = currentBranding.bannerUrl ? "Current Header Banner" : "Banner Preview";
+}
+
+onValue(ref(database,"siteSettings/branding"), snapshot => {
+    const data = snapshot.val() || {};
+    renderBranding(data);
+}, error => {
+    document.getElementById("brandingMessage").textContent = "Could not load branding: " + error.message;
+});
+
+document.getElementById("brandingLogoFile").addEventListener("change", event => {
+    const file = event.target.files?.[0]; if (!file) return;
+    if (!file.type.startsWith("image/")) { alert("Please choose an image file."); return; }
+    selectedBrandingLogo = file; removeBrandingLogo = false;
+    document.getElementById("brandingLogoPreview").innerHTML = `<img src="${URL.createObjectURL(file)}" alt="New logo preview">`;
+});
+document.getElementById("brandingBannerFile").addEventListener("change", event => {
+    const file = event.target.files?.[0]; if (!file) return;
+    if (!file.type.startsWith("image/")) { alert("Please choose an image file."); return; }
+    selectedBrandingBanner = file; removeBrandingBanner = false;
+    const preview = document.getElementById("brandingBannerPreview");
+    preview.style.backgroundImage = `url("${URL.createObjectURL(file)}")`; preview.textContent = "New Banner Preview";
+});
+document.getElementById("removeBrandingLogoBtn").addEventListener("click", () => {
+    selectedBrandingLogo = null; removeBrandingLogo = true; document.getElementById("brandingLogoFile").value = "";
+    document.getElementById("brandingLogoPreview").textContent = "HG";
+});
+document.getElementById("removeBrandingBannerBtn").addEventListener("click", () => {
+    selectedBrandingBanner = null; removeBrandingBanner = true; document.getElementById("brandingBannerFile").value = "";
+    const preview = document.getElementById("brandingBannerPreview"); preview.style.backgroundImage = "linear-gradient(135deg,#670E10,#3d0b08)"; preview.textContent = "Banner Preview";
+});
+
+async function uploadBrandAsset(file, folder) {
+    const formData = new FormData(); formData.append("file", file); formData.append("upload_preset", BRANDING_UPLOAD_PRESET); formData.append("folder", "hotel-garam-masala/branding/" + folder);
+    const response = await fetch(CLOUDINARY_UPLOAD_URL, { method: "POST", body: formData });
+    const result = await response.json();
+    if (!response.ok || !result.secure_url) throw new Error(result.error?.message || "Image upload failed.");
+    return result.secure_url;
+}
+
+document.getElementById("saveBrandingBtn").addEventListener("click", async () => {
+    const button = document.getElementById("saveBrandingBtn");
+    const status = document.getElementById("brandingMessage");
+    button.disabled = true; status.textContent = "Saving branding...";
+    try {
+        const next = { ...currentBranding };
+        if (selectedBrandingLogo) { status.textContent = "Uploading logo..."; next.logoUrl = await uploadBrandAsset(selectedBrandingLogo,"logo"); }
+        if (selectedBrandingBanner) { status.textContent = "Uploading banner..."; next.bannerUrl = await uploadBrandAsset(selectedBrandingBanner,"banner"); }
+        if (removeBrandingLogo) next.logoUrl = "";
+        if (removeBrandingBanner) next.bannerUrl = "";
+        await set(ref(database,"siteSettings/branding"), next);
+        selectedBrandingLogo = null; selectedBrandingBanner = null; removeBrandingLogo = false; removeBrandingBanner = false;
+        document.getElementById("brandingLogoFile").value = ""; document.getElementById("brandingBannerFile").value = "";
+        status.textContent = "Branding saved! It will update across the website.";
+    } catch(error) { status.textContent = "Save failed: " + error.message; }
+    finally { button.disabled = false; }
+});
+
+// LOGOUT
+
+document.getElementById("logoutBtn").addEventListener("click", async () => {
+
+    try {
+        await signOut(auth);
+    } catch(error) {
+        alert("Logout failed: " + error.message);
+    }
+
+});
+
+</script>
+
+</body>
+</html>

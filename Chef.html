@@ -1,0 +1,915 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#670E10">
+<title>Chef Dashboard - Hotel Garam Masala</title>
+
+<style>
+*{box-sizing:border-box}
+body{font-family:Arial,sans-serif;background:#FEFDD0;color:#3b1717;margin:0;padding:15px}
+header{
+    background-color:#670E10;
+    background-size:cover;
+    background-position:center;
+    background-repeat:no-repeat;
+    color:#FEFDD0;
+    text-align:center;
+    padding:16px;
+    border-radius:18px;
+    border-bottom:4px solid #F8E5BB;
+}
+.logo{
+    width:fit-content;
+    max-width:100%;
+    height:auto;
+    min-height:0;
+    margin:0 auto 8px;
+    padding:0;
+    display:block;
+    border:0;
+    border-radius:0;
+    background:transparent;
+    overflow:visible;
+    font-size:30px;
+    font-weight:bold;
+}
+.logo img{
+    display:block;
+    width:auto;
+    height:auto;
+    max-width:min(100%,260px);
+    max-height:140px;
+    object-fit:contain;
+    border:0;
+    border-radius:0;
+    margin:0 auto;
+}
+header h1{margin:5px 0;font-size:25px}
+header p{color:#F8E5BB;margin:5px 0}
+.container{max-width:1500px;margin:20px auto}
+.card{padding:16px;margin-bottom:14px;border-radius:16px;box-shadow:0 3px 10px rgba(103,14,16,.10);border:1px solid rgba(103,14,16,.12)}
+#loginBox,.dashboard-top{background:#F8E5BB}
+input,button{width:100%;padding:13px;margin-top:10px;border-radius:12px;border:1px solid #c9a99a;font-size:16px}
+input{background:#FEFDD0;color:#3b1717}
+button{background:#670E10;color:#FEFDD0;border:none;cursor:pointer;font-weight:bold}
+button:disabled{opacity:.6;cursor:wait}
+button:active{background:#4b090b;transform:scale(.98)}
+.hidden{display:none!important}
+.dashboard-top{display:flex;justify-content:center;align-items:center}
+.dashboard-top h2{margin:0;color:#670E10}
+.sound-note{font-size:12px;margin:8px 0 15px;color:#670E10;text-align:center}
+.summary-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:15px 0}
+.summary-box{background:#F8E5BB;padding:15px 8px;border-radius:14px;text-align:center;border:1px solid rgba(103,14,16,.13)}
+.summary-box strong{display:block;font-size:25px;color:#670E10}
+.summary-box span{display:block;font-size:12px;font-weight:bold;margin-top:5px}
+.drag-instruction{font-size:13px;color:#670E10;font-weight:bold;margin:8px 0 16px;text-align:center}
+.orders-board{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:start}
+.order-column{min-width:0;background:rgba(248,229,187,.45);border:2px solid rgba(103,14,16,.12);border-radius:17px;padding:10px;min-height:220px;transition:.2s}
+.order-column.drag-over{background:#fff0bd;border:2px dashed #670E10}
+.section-title{padding:13px 10px;border-radius:13px;margin:0 0 12px;color:#FEFDD0;font-size:17px;text-align:center}
+.new-title{background:#670E10}
+.preparing-title{background:#F8E5BB;color:#670E10;border:1px solid rgba(103,14,16,.2)}
+.ready-title{background:#6b7d32}
+.order-list{min-height:140px}
+.order{border-left:7px solid;padding:13px;margin-bottom:12px;background:white;touch-action:pan-y;transition:opacity .15s}
+.order-new{background:#f8e1dc;border-color:#670E10}
+.order-preparing{background:#F8E5BB;border-color:#b8860b}
+.order-ready{background:#fff9df;border-color:#6b7d32}
+.order h3{color:#670E10;font-size:20px;margin:0 0 10px}
+.order p,.order li{font-weight:bold;font-size:15px;line-height:1.5}
+.order ul{padding-left:21px;margin:7px 0}
+.order-total{font-size:18px!important;color:#670E10;border-top:1px solid rgba(103,14,16,.15);padding-top:9px}
+.order-time{background:rgba(103,14,16,.08);padding:8px;border-radius:9px;font-size:13px;margin:9px 0;font-weight:bold}
+.waiting-long{border-left-color:#d35400!important;box-shadow:0 0 0 2px rgba(211,84,0,.18)}
+.priority-label{display:inline-block;background:#670E10;color:#FEFDD0;padding:5px 9px;border-radius:7px;font-size:11px;margin-bottom:9px}
+.drag-handle{display:block;text-align:center;background:rgba(103,14,16,.09);color:#670E10;font-size:13px;font-weight:bold;padding:11px 8px;border-radius:10px;margin-bottom:12px;cursor:grab;user-select:none;-webkit-user-select:none;touch-action:none}
+.order.dragging{opacity:.25}
+.drag-ghost{position:fixed;z-index:99999;pointer-events:none;opacity:.94;transform:rotate(2deg);width:min(300px,75vw);box-shadow:0 15px 35px rgba(0,0,0,.3);margin:0}
+.empty{background:#F8E5BB;padding:15px 8px;border-radius:12px;color:#670E10;text-align:center;font-size:14px;font-weight:bold}
+.served-drop{margin-top:18px;padding:17px;text-align:center;border:2px dashed #670E10;border-radius:15px;background:#F8E5BB;color:#670E10;font-weight:bold;transition:.2s}
+.served-drop.drag-over{background:#d9f5df;border-color:#218838;color:#155724}
+.served-drop small{display:block;margin-top:5px;font-weight:normal}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#670E10;color:#FEFDD0;padding:13px 20px;border-radius:12px;z-index:100000;width:max-content;max-width:90%;text-align:center;box-shadow:0 5px 20px rgba(0,0,0,.2);font-weight:bold}
+.logout-area{text-align:center;margin:25px 0 12px}
+.logout-btn{width:auto;min-width:100px;padding:9px 22px;font-size:14px;border-radius:10px;background:#670E10}
+#loginMessage{color:#670E10;font-weight:bold}
+body.is-dragging{cursor:grabbing;user-select:none;-webkit-user-select:none}
+@media(min-width:700px){body{padding:18px}.order-column{min-height:350px}.order{padding:15px}}
+@media(max-width:699px){.orders-board{grid-template-columns:1fr}.order-column{min-height:170px}.dashboard-top{text-align:center}header h1{font-size:22px}.summary-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+</head>
+
+<body>
+
+<header id="siteHeader">
+<div class="logo" id="siteLogo">HG</div>
+<h1>HOTEL GARAM MASALA</h1>
+<p>Chef Dashboard</p>
+</header>
+
+<div class="container">
+
+<div class="card" id="loginBox">
+<h2>Chef Login</h2>
+<input type="email" id="email" placeholder="Chef Email">
+<input type="password" id="password" placeholder="Password">
+<button id="loginBtn" type="button">Login</button>
+<p id="loginMessage"></p>
+</div>
+
+<div id="dashboard" class="hidden">
+
+<div class="card dashboard-top">
+<h2>LIVE ORDERS</h2>
+</div>
+
+<p class="sound-note" id="soundNote">🔊 Automatic kitchen sound alerts</p>
+
+<div class="summary-grid">
+<div class="summary-box"><strong id="countNew">0</strong><span>NEW ORDERS</span></div>
+<div class="summary-box"><strong id="countPreparing">0</strong><span>PREPARING</span></div>
+<div class="summary-box"><strong id="countReady">0</strong><span>READY</span></div>
+<div class="summary-box"><strong id="countServed">0</strong><span>SERVED TODAY</span></div>
+</div>
+
+<p class="drag-instruction">☝️ HOLD & DRAG an order card into another column</p>
+
+<div class="orders-board">
+<section class="order-column" data-status="new">
+<h3 class="section-title new-title">NEW ORDERS</h3>
+<div id="newOrders" class="order-list"></div>
+</section>
+
+<section class="order-column" data-status="preparing">
+<h3 class="section-title preparing-title">PREPARING</h3>
+<div id="preparingOrders" class="order-list"></div>
+</section>
+
+<section class="order-column" data-status="ready">
+<h3 class="section-title ready-title">READY ORDERS</h3>
+<div id="readyOrders" class="order-list"></div>
+</section>
+</div>
+
+<div class="served-drop" id="servedDrop">
+✓ DROP HERE TO MARK AS SERVED
+<small>Drag a ready order here after serving it</small>
+</div>
+
+<div class="logout-area">
+<button id="logoutBtn" class="logout-btn" type="button">Logout</button>
+</div>
+
+</div>
+</div>
+
+<div id="toast" class="toast hidden"></div>
+
+<script type="module">
+
+import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+
+import {
+getAuth,
+signInWithEmailAndPassword,
+onAuthStateChanged,
+signOut
+} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+
+import {
+getDatabase,
+ref,
+onValue,
+update
+} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-database.js";
+
+
+const firebaseConfig = {
+apiKey: "AIzaSyD5KHeeKYIVfyVx0TsLJoynDRaTCD35USU",
+authDomain: "restaurant-system-10c43.firebaseapp.com",
+databaseURL: "https://restaurant-system-10c43-default-rtdb.asia-southeast1.firebasedatabase.app",
+projectId: "restaurant-system-10c43",
+storageBucket: "restaurant-system-10c43.firebasestorage.app",
+messagingSenderId: "988553544406",
+appId: "1:988553544406:web:1b557c7838b8792cbb3f77"
+};
+
+const CHEF_UID = "68Blpkjc8HXFY4cujPqjIfEzOOD2";
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const database = getDatabase(app);
+
+// LIVE LOGO AND BANNER FROM ADMIN BRANDING SETTINGS
+onValue(ref(database, "siteSettings/branding"), snapshot => {
+    const branding = snapshot.val() || {};
+    const logo = document.getElementById("siteLogo");
+    if (logo) {
+        logo.innerHTML = branding.logoUrl
+            ? `<img src="${branding.logoUrl}" alt="Hotel Garam Masala logo">`
+            : "HG";
+    }
+
+    const header = document.getElementById("siteHeader");
+    if (header) {
+        // Uploaded banner is displayed directly, with no maroon overlay.
+        header.style.backgroundImage = branding.bannerUrl
+            ? `url("${branding.bannerUrl}")`
+            : "none";
+        header.style.backgroundColor = "#670E10";
+        header.style.backgroundSize = "cover";
+        header.style.backgroundPosition = "center";
+        header.style.backgroundRepeat = "no-repeat";
+    }
+}, error => console.warn("Branding load failed:", error.message));
+
+const loginBox = document.getElementById("loginBox");
+const dashboard = document.getElementById("dashboard");
+const loginMessage = document.getElementById("loginMessage");
+
+const newOrders = document.getElementById("newOrders");
+const preparingOrders = document.getElementById("preparingOrders");
+const readyOrders = document.getElementById("readyOrders");
+
+let stopOrdersListener = null;
+let activeDrag = null;
+let knownOrderIds = null;
+let soundEnabled = false;
+let audioContext = null;
+let currentOrders = {};
+let timerInterval = null;
+let toastTimeout = null;
+
+
+// SOUND ACTIVATION
+
+async function enableSound(){
+
+try{
+
+const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+
+if(!AudioContextClass) return;
+
+if(!audioContext){
+audioContext = new AudioContextClass();
+}
+
+await audioContext.resume();
+
+soundEnabled = audioContext.state === "running";
+
+}catch(error){
+
+soundEnabled = false;
+
+}
+
+}
+
+// Browser allows sound only after a user gesture.
+// Try to unlock it on the first screen tap.
+document.addEventListener("pointerdown",enableSound,{once:true});
+
+
+function playBeep(){
+
+if(!soundEnabled || !audioContext) return;
+if(audioContext.state !== "running") return;
+
+const now = audioContext.currentTime;
+
+[0,0.22,0.44].forEach(delay=>{
+
+const oscillator = audioContext.createOscillator();
+const gain = audioContext.createGain();
+
+oscillator.type = "sine";
+oscillator.frequency.value = 880;
+
+gain.gain.setValueAtTime(0.001,now+delay);
+gain.gain.exponentialRampToValueAtTime(0.25,now+delay+0.02);
+gain.gain.exponentialRampToValueAtTime(0.001,now+delay+0.16);
+
+oscillator.connect(gain);
+gain.connect(audioContext.destination);
+
+oscillator.start(now+delay);
+oscillator.stop(now+delay+0.18);
+
+});
+
+}
+
+
+// LOGIN
+
+document.getElementById("loginBtn").addEventListener("click",async()=>{
+
+const email = document.getElementById("email").value.trim();
+const password = document.getElementById("password").value;
+const loginBtn = document.getElementById("loginBtn");
+
+loginMessage.textContent = "";
+
+if(!email || !password){
+loginMessage.textContent = "Enter email and password.";
+return;
+}
+
+loginBtn.disabled = true;
+loginBtn.textContent = "Logging in...";
+
+// Attempt sound activation during the login tap.
+await enableSound();
+
+try{
+
+await signInWithEmailAndPassword(auth,email,password);
+
+}catch(error){
+
+loginMessage.textContent = "Login failed: " + error.message;
+
+}finally{
+
+loginBtn.disabled = false;
+loginBtn.textContent = "Login";
+
+}
+
+});
+
+
+// AUTH CHECK
+
+onAuthStateChanged(auth,user=>{
+
+if(stopOrdersListener){
+stopOrdersListener();
+stopOrdersListener = null;
+}
+
+knownOrderIds = null;
+currentOrders = {};
+
+if(user && user.uid === CHEF_UID){
+
+loginBox.classList.add("hidden");
+dashboard.classList.remove("hidden");
+
+listenForOrders();
+
+}else{
+
+dashboard.classList.add("hidden");
+loginBox.classList.remove("hidden");
+
+clearOrders();
+stopTimer();
+
+if(user){
+
+loginMessage.textContent = "This account is not authorized as Chef.";
+signOut(auth);
+
+}
+
+}
+
+});
+
+
+// CLEAR ORDERS
+
+function clearOrders(){
+
+newOrders.innerHTML = "";
+preparingOrders.innerHTML = "";
+readyOrders.innerHTML = "";
+
+updateCounts(0,0,0,0);
+
+}
+
+
+// DATE HELPER
+
+function getOrderDate(order){
+
+const values = [
+order.createdAt,
+order.timestamp,
+order.orderTime,
+order.time,
+order.date
+];
+
+for(const value of values){
+
+if(value === undefined || value === null) continue;
+
+let date;
+
+if(typeof value === "number"){
+date = new Date(value < 1000000000000 ? value*1000 : value);
+}else{
+date = new Date(value);
+}
+
+if(!isNaN(date.getTime())) return date;
+
+}
+
+return null;
+
+}
+
+
+// ELAPSED TIME
+
+function getElapsedText(order){
+
+const date = getOrderDate(order);
+
+if(!date) return "Order time unavailable";
+
+const seconds = Math.max(0,Math.floor((Date.now()-date.getTime())/1000));
+const minutes = Math.floor(seconds/60);
+const remainingSeconds = seconds%60;
+
+if(minutes>=60){
+const hours = Math.floor(minutes/60);
+const remainingMinutes = minutes%60;
+return hours+"h "+remainingMinutes+"m waiting";
+}
+
+return minutes+"m "+remainingSeconds+"s waiting";
+
+}
+
+
+// TODAY CHECK
+
+function isToday(order){
+
+const date = getOrderDate(order);
+
+if(!date) return false;
+
+const now = new Date();
+
+return date.getDate()===now.getDate() &&
+date.getMonth()===now.getMonth() &&
+date.getFullYear()===now.getFullYear();
+
+}
+
+
+// COUNTS
+
+function updateCounts(n,p,r,s){
+
+document.getElementById("countNew").textContent = n;
+document.getElementById("countPreparing").textContent = p;
+document.getElementById("countReady").textContent = r;
+document.getElementById("countServed").textContent = s;
+
+}
+
+
+// TOAST
+
+function showToast(message){
+
+const toast = document.getElementById("toast");
+
+toast.textContent = message;
+toast.classList.remove("hidden");
+
+clearTimeout(toastTimeout);
+
+toastTimeout = setTimeout(()=>{
+toast.classList.add("hidden");
+},3500);
+
+}
+
+
+// CREATE ORDER CARD
+
+function createOrderCard(orderId,order,status){
+
+const card = document.createElement("div");
+
+card.className = "card order order-"+status;
+card.dataset.orderId = orderId;
+
+const handle = document.createElement("div");
+
+handle.className = "drag-handle";
+handle.textContent = "⠿ HOLD & DRAG";
+
+card.appendChild(handle);
+
+const heading = document.createElement("h3");
+
+heading.textContent = "TABLE "+(order.tableNumber||"01");
+
+card.appendChild(heading);
+
+if(status==="new"){
+
+const priority = document.createElement("span");
+
+priority.className = "priority-label";
+priority.textContent = "NEW ORDER";
+
+card.appendChild(priority);
+
+}
+
+const timer = document.createElement("div");
+
+timer.className = "order-time";
+timer.dataset.timerOrder = orderId;
+timer.textContent = getElapsedText(order);
+
+card.appendChild(timer);
+
+const itemsHeading = document.createElement("p");
+
+itemsHeading.textContent = "ORDER ITEMS";
+
+card.appendChild(itemsHeading);
+
+const itemsList = document.createElement("ul");
+
+const items = Array.isArray(order.items)
+? order.items
+: Object.values(order.items||{});
+
+items.forEach(item=>{
+
+const li = document.createElement("li");
+
+li.textContent =
+(item.name||item.title||"Food")+
+" × "+(item.quantity||item.qty||1);
+
+itemsList.appendChild(li);
+
+});
+
+card.appendChild(itemsList);
+
+const total = document.createElement("p");
+
+total.className = "order-total";
+total.textContent = "TOTAL: ₹"+(order.total??0);
+
+card.appendChild(total);
+
+handle.addEventListener("pointerdown",event=>{
+startDrag(event,card,orderId,status);
+});
+
+return card;
+
+}
+
+
+// TIMER
+
+function startTimer(){
+
+stopTimer();
+
+timerInterval = setInterval(()=>{
+
+document.querySelectorAll("[data-timer-order]").forEach(element=>{
+
+const orderId = element.dataset.timerOrder;
+const order = currentOrders[orderId];
+
+if(!order) return;
+
+element.textContent = getElapsedText(order);
+
+const date = getOrderDate(order);
+
+if(date){
+
+const minutes = Math.floor((Date.now()-date.getTime())/60000);
+const card = element.closest(".order");
+
+if(card){
+card.classList.toggle("waiting-long",minutes>=20);
+}
+
+}
+
+});
+
+},1000);
+
+}
+
+function stopTimer(){
+
+if(timerInterval){
+clearInterval(timerInterval);
+timerInterval = null;
+}
+
+}
+
+
+// DRAG START
+
+function startDrag(event,card,orderId,currentStatus){
+
+if(event.button!==0 && event.pointerType==="mouse") return;
+
+event.preventDefault();
+
+if(activeDrag) finishDrag();
+
+const rect = card.getBoundingClientRect();
+
+const ghost = card.cloneNode(true);
+
+ghost.classList.add("drag-ghost");
+ghost.style.left = rect.left+"px";
+ghost.style.top = rect.top+"px";
+ghost.style.width = rect.width+"px";
+
+document.body.appendChild(ghost);
+
+card.classList.add("dragging");
+document.body.classList.add("is-dragging");
+
+activeDrag = {
+card,
+ghost,
+orderId,
+currentStatus,
+offsetX:event.clientX-rect.left,
+offsetY:event.clientY-rect.top,
+targetStatus:null,
+served:false
+};
+
+document.addEventListener("pointermove",moveDrag);
+document.addEventListener("pointerup",endDrag);
+document.addEventListener("pointercancel",endDrag);
+
+moveDrag(event);
+
+}
+
+
+// DRAG MOVE
+
+function moveDrag(event){
+
+if(!activeDrag) return;
+
+const drag = activeDrag;
+
+drag.ghost.style.left = (event.clientX-drag.offsetX)+"px";
+drag.ghost.style.top = (event.clientY-drag.offsetY)+"px";
+
+document.querySelectorAll(".order-column,.served-drop")
+.forEach(element=>element.classList.remove("drag-over"));
+
+const element = document.elementFromPoint(event.clientX,event.clientY);
+
+const column = element ? element.closest(".order-column") : null;
+const servedArea = element ? element.closest("#servedDrop") : null;
+
+drag.targetStatus = null;
+drag.served = false;
+
+if(column){
+
+const targetStatus = column.dataset.status;
+
+if(targetStatus!==drag.currentStatus){
+column.classList.add("drag-over");
+drag.targetStatus = targetStatus;
+}
+
+}else if(servedArea && drag.currentStatus==="ready"){
+
+servedArea.classList.add("drag-over");
+drag.served = true;
+
+}
+
+}
+
+
+// DRAG END
+
+async function endDrag(){
+
+if(!activeDrag) return;
+
+const drag = activeDrag;
+
+const newStatus = drag.served ? "served" : drag.targetStatus;
+
+finishDrag();
+
+if(!newStatus || newStatus===drag.currentStatus) return;
+
+try{
+
+await update(ref(database,"orders/"+drag.orderId),{status:newStatus});
+
+showToast(newStatus==="served"
+? "Order marked as served!"
+: "Order moved to "+newStatus.toUpperCase());
+
+}catch(error){
+
+showToast("Could not update order: "+error.message);
+
+}
+
+}
+
+
+// DRAG CLEANUP
+
+function finishDrag(){
+
+if(!activeDrag) return;
+
+activeDrag.card.classList.remove("dragging");
+activeDrag.ghost.remove();
+
+activeDrag = null;
+
+document.body.classList.remove("is-dragging");
+
+document.removeEventListener("pointermove",moveDrag);
+document.removeEventListener("pointerup",endDrag);
+document.removeEventListener("pointercancel",endDrag);
+
+document.querySelectorAll(".order-column,.served-drop")
+.forEach(element=>element.classList.remove("drag-over"));
+
+}
+
+
+// LIVE ORDERS
+
+function listenForOrders(){
+
+const ordersRef = ref(database,"orders");
+
+clearOrders();
+
+stopOrdersListener = onValue(ordersRef,snapshot=>{
+
+const data = snapshot.exists() ? snapshot.val() : {};
+const orders = Object.entries(data);
+
+// First snapshot: don't play sound for old orders.
+if(knownOrderIds===null){
+
+knownOrderIds = new Set(orders.map(([id])=>id));
+
+}else{
+
+let newOrderFound = false;
+
+orders.forEach(([id])=>{
+
+if(!knownOrderIds.has(id)){
+knownOrderIds.add(id);
+newOrderFound = true;
+}
+
+});
+
+if(newOrderFound){
+playBeep();
+showToast("🔔 NEW CUSTOMER ORDER RECEIVED!");
+}
+
+}
+
+currentOrders = data;
+
+clearOrders();
+
+let countN = 0;
+let countP = 0;
+let countR = 0;
+let countS = 0;
+
+const priority = {new:1,preparing:2,ready:3,served:4};
+
+orders.sort((a,b)=>{
+
+const statusA = (a[1].status||"new").toLowerCase();
+const statusB = (b[1].status||"new").toLowerCase();
+
+const difference = (priority[statusA]||99)-(priority[statusB]||99);
+
+if(difference!==0) return difference;
+
+const dateA = getOrderDate(a[1]);
+const dateB = getOrderDate(b[1]);
+
+if(dateA&&dateB) return dateA-dateB;
+
+return 0;
+
+});
+
+orders.forEach(([orderId,order])=>{
+
+const status = (order.status||"new").toLowerCase();
+
+if(status==="served"){
+if(isToday(order)) countS++;
+return;
+}
+
+const card = createOrderCard(orderId,order,status);
+
+if(status==="new"){
+countN++;
+newOrders.appendChild(card);
+}else if(status==="preparing"){
+countP++;
+preparingOrders.appendChild(card);
+}else if(status==="ready"){
+countR++;
+readyOrders.appendChild(card);
+}
+
+});
+
+updateCounts(countN,countP,countR,countS);
+
+showEmptyMessages();
+startTimer();
+
+},error=>{
+
+clearOrders();
+
+newOrders.textContent = "Could not load orders: "+error.message;
+
+});
+
+}
+
+
+// EMPTY MESSAGES
+
+function showEmptyMessages(){
+
+if(!newOrders.children.length){
+newOrders.innerHTML = '<p class="empty">No new orders</p>';
+}
+
+if(!preparingOrders.children.length){
+preparingOrders.innerHTML = '<p class="empty">No preparing orders</p>';
+}
+
+if(!readyOrders.children.length){
+readyOrders.innerHTML = '<p class="empty">No ready orders</p>';
+}
+
+}
+
+
+// LOGOUT
+
+document.getElementById("logoutBtn").addEventListener("click",async()=>{
+
+try{
+
+await signOut(auth);
+soundEnabled = false;
+
+}catch(error){
+
+showToast("Logout failed: "+error.message);
+
+}
+
+});
+
+</script>
+
+</body>
+</html>

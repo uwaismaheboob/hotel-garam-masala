@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#670E10">
+<title>Hotel Garam Masala | Latur</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+    font-family:Arial,sans-serif;
+    background:#FEFDD0;
+    color:#3b1717;
+    margin:0;
+    padding:15px;
+    min-height:100vh;
+    display:flex;
+    flex-direction:column;
+}
+header{
+    background-color:#670E10;
+    background-size:cover;
+    background-position:center;
+    background-repeat:no-repeat;
+    color:#FEFDD0;
+    text-align:center;
+    padding:22px 15px;
+    border-radius:18px;
+    border-bottom:4px solid #F8E5BB;
+}
+.restaurant-logo{
+    width:fit-content;
+    max-width:100%;
+    height:auto;
+    margin:0 auto 12px;
+    padding:0;
+    border:0;
+    border-radius:0;
+    background:transparent;
+}
+.restaurant-logo img{
+    display:block;
+    width:auto;
+    height:auto;
+    max-width:min(100%,260px);
+    max-height:150px;
+    object-fit:contain;
+    margin:0 auto;
+    border:0;
+    border-radius:0;
+}
+header h1{font-size:clamp(23px,5vw,34px);margin:8px 0}
+header p{margin:7px 0;color:#F8E5BB}
+main{
+    width:100%;
+    max-width:650px;
+    margin:28px auto;
+    padding:24px 18px;
+    text-align:center;
+    background:#F8E5BB;
+    border:1px solid rgba(103,14,16,.13);
+    border-radius:18px;
+    box-shadow:0 4px 14px rgba(103,14,16,.10);
+}
+main h2{color:#670E10;margin:0 0 10px}
+main p{line-height:1.5}
+.actions{display:grid;gap:13px;margin-top:24px}
+.action-btn{
+    display:block;
+    width:100%;
+    padding:15px 18px;
+    border-radius:12px;
+    background:#670E10;
+    color:#FEFDD0;
+    text-decoration:none;
+    font-weight:bold;
+    font-size:16px;
+    border:2px solid #670E10;
+    transition:transform .15s,background .15s;
+}
+.action-btn:active{background:#4b090b;transform:scale(.98)}
+footer{
+    margin-top:auto;
+    padding:15px 8px 5px;
+    text-align:center;
+    color:#670E10;
+    font-size:13px;
+}
+@media(min-width:600px){
+    body{padding:22px}
+    main{padding:30px}
+}
+</style>
+</head>
+
+<body>
+
+<header id="siteHeader">
+    <div class="restaurant-logo" id="siteLogo">
+        <span style="font-size:30px;font-weight:bold">HG</span>
+    </div>
+
+    <h1>HOTEL GARAM MASALA</h1>
+    <p>Authentic Taste, Unforgettable Experience</p>
+    <p>Welcome to our restaurant</p>
+</header>
+
+<main>
+    <h2>Welcome!</h2>
+    <p>Choose an option below to continue.</p>
+
+    <div class="actions">
+        <a href="./Customer.html" class="action-btn">Customer Ordering</a>
+        <a href="./Chef.html" class="action-btn">Chef Dashboard</a>
+        <a href="./Admin.html" class="action-btn">Admin Panel</a>
+    </div>
+</main>
+
+<footer>
+    © 2026 HOTEL GARAM MASALA, Latur
+</footer>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+import { getDatabase, ref, onValue } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-database.js";
+
+const firebaseConfig = {
+    apiKey: "AIzaSyD5KHeeKYIVfyVx0TsLJoynDRaTCD35USU",
+    authDomain: "restaurant-system-10c43.firebaseapp.com",
+    databaseURL: "https://restaurant-system-10c43-default-rtdb.asia-southeast1.firebasedatabase.app",
+    projectId: "restaurant-system-10c43",
+    storageBucket: "restaurant-system-10c43.firebasestorage.app",
+    messagingSenderId: "988553544406",
+    appId: "1:988553544406:web:1b557c7838b8792cbb3f77"
+};
+
+const app = initializeApp(firebaseConfig);
+const database = getDatabase(app);
+
+// Keep the home page branding synchronized with Admin settings.
+onValue(ref(database, "siteSettings/branding"), snapshot => {
+    const branding = snapshot.val() || {};
+    const logo = document.getElementById("siteLogo");
+    const header = document.getElementById("siteHeader");
+
+    if (logo) {
+        if (branding.logoUrl) {
+            const img = document.createElement("img");
+            img.src = branding.logoUrl;
+            img.alt = "Hotel Garam Masala Logo";
+            logo.replaceChildren(img);
+        } else {
+            logo.innerHTML = '<span style="font-size:30px;font-weight:bold">HG</span>';
+        }
+    }
+
+    if (header) {
+        header.style.backgroundImage = branding.bannerUrl
+            ? `url("${branding.bannerUrl}")`
+            : "none";
+        header.style.backgroundColor = "#670E10";
+        header.style.backgroundSize = "cover";
+        header.style.backgroundPosition = "center";
+        header.style.backgroundRepeat = "no-repeat";
+    }
+}, error => console.warn("Branding load failed:", error.message));
+</script>
+
+</body>
+</html>
